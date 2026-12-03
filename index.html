@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Statistical Graph Studio</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#17243a;--muted:#66758c;--line:#dce4ef;--navy:#172e50;--blue:#3478f6;--teal:#13a89e;--gold:#f2ad42;--pink:#e66a8d;--purple:#8a6be8;--shadow:0 10px 30px rgba(26,49,83,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#132b4b,#234d78);color:#fff;padding:32px max(22px,calc((100% - 1200px)/2)) 28px}
+.kicker{text-transform:uppercase;letter-spacing:.16em;font-weight:800;font-size:11px;color:#9fd9ee}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:8px 0}.intro{color:#d3e1f0;max-width:760px;margin:0}
+main{max-width:1200px;margin:24px auto;padding:0 20px 45px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#e6edf7;color:#3e526d;border:1px solid #d5dfed;padding:9px 15px;border-radius:999px;font-weight:700;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.input-panel{padding:19px;position:sticky;top:15px}.panel h2{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.field-label{font-size:12px;font-weight:800;color:#44566f;display:block;margin:15px 0 6px}.data-input{width:100%;border:1px solid #cbd6e5;border-radius:10px;padding:10px 11px;background:#fbfcfe;color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;min-height:116px}.data-input:focus,input:focus,select:focus{outline:3px solid #3478f625;border-color:var(--blue)}.small-input,select{border:1px solid #cbd6e5;border-radius:9px;padding:9px;background:#fff;color:var(--ink);font:inherit}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0;flex:1}.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}.btn.primary{background:var(--blue);color:#fff}.btn.soft{background:#eaf1fb;color:#29466d;border:1px solid #d8e3f2}.btn.full{width:100%;margin-top:13px}.btn-line{display:flex;gap:8px;margin-top:9px}.btn-line .btn{flex:1;font-size:12px}.help{font-size:11px;color:var(--muted);margin:6px 0 0}.notice{padding:10px 12px;background:#f0f6ff;border:1px solid #d9e7fc;color:#365477;border-radius:10px;font-size:12px;margin-top:13px;min-height:40px}.notice.error{background:#fff2f1;border-color:#ffd6d2;color:#9b3b32}
+.content{display:grid;grid-template-columns:1fr 1fr;gap:16px}.chart-card{padding:16px;min-width:0}.chart-card.wide{grid-column:1/-1}.chart-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.chart-head h2{margin:0;font-size:15px}.chart-head p{margin:3px 0 0;color:var(--muted);font-size:11px}.chart-type{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#66809f;background:#f0f4fa;border-radius:6px;padding:5px 7px;white-space:nowrap}.chart{width:100%;height:270px;display:block;overflow:visible}.chart svg{width:100%;height:100%;overflow:visible}.chart .axis{stroke:#9aabc0;stroke-width:1}.chart .gridline{stroke:#e8edf4;stroke-width:1;stroke-dasharray:3 4}.chart text{fill:#65758c;font-size:10px}.chart .axis-label{fill:#40536d;font-size:11px;font-weight:700}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:#596b83}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:9px;height:9px;border-radius:3px;display:inline-block}.summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.pill{background:#f3f6fb;border:1px solid #e2e9f2;border-radius:8px;padding:5px 8px;color:#546780;font-size:11px}.empty{height:270px;display:grid;place-items:center;text-align:center;color:#91a0b3;font-size:13px;background:#fafbfd;border:1px dashed #d8e1ed;border-radius:10px;padding:20px}
+.hidden{display:none!important}.guide{margin-top:18px;padding:17px 19px}.guide h2{font-size:14px;margin:0 0 8px}.guide-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.guide-item{font-size:12px;color:var(--muted)}.guide-item b{display:block;color:#2b405d;margin-bottom:3px}
+footer{text-align:center;color:#8795a8;font-size:11px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.input-panel{position:static}.content{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){main{padding:0 12px 30px}.content{grid-template-columns:1fr}.chart-card.wide{grid-column:auto}.guide-grid{grid-template-columns:1fr 1fr}header{padding:26px 18px}}
+</style>
+</head>
+<body>
+<header><div class="kicker">Statistics · Data visualisation lab</div><h1>Interactive Statistical Graph Studio</h1><p class="intro">Explore how data can be represented in different ways. Enter your own datasets, choose graph settings, and generate bar charts, pie charts, histograms and frequency polygons — all in one page.</p></header>
+<main>
+<div class="tabs" role="tablist" aria-label="Dataset type">
+<button class="tab active" data-tab="categorical" role="tab" aria-selected="true">Categorical data</button>
+<button class="tab" data-tab="numeric" role="tab" aria-selected="false">Numerical data</button>
+</div>
+<div class="grid">
+<aside class="panel input-panel">
+<section id="categoricalPanel">
+<h2>Category dataset</h2><p class="muted">Use this dataset for the bar chart and pie chart.</p>
+<label class="field-label" for="categoryData">Category and frequency (one pair per line)</label>
+<textarea class="data-input" id="categoryData" spellcheck="false">Apples, 30
+Bananas, 20
+Oranges, 25
+Grapes, 15
+Mangoes, 10</textarea>
+<p class="help">Format: <b>Category, frequency</b>. Example: Apples, 30. Frequencies must be non-negative numbers.</p>
+<div class="btn-line"><button class="btn soft" id="catExample">Load example</button><button class="btn soft" id="catClear">Clear</button></div>
+<button class="btn primary full" id="drawCategory">Generate bar &amp; pie charts</button>
+</section>
+<section id="numericPanel" class="hidden">
+<h2>Numerical dataset</h2><p class="muted">Use raw observations for the histogram and frequency polygon.</p>
+<label class="field-label" for="numericData">Enter numerical observations</label>
+<textarea class="data-input" id="numericData" spellcheck="false">12, 15, 18, 19, 20, 21, 21, 22, 23, 24, 25, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 38, 40, 42, 45, 48, 50</textarea>
+<p class="help">Separate values using commas, spaces or new lines. Example: 12, 15, 18, 20, 21.</p>
+<label class="field-label" for="bins">Number of class intervals (bins)</label>
+<div class="row"><input class="small-input" id="bins" type="number" min="2" max="20" value="6"><span class="muted">Choose 2–20 intervals</span></div>
+<div class="btn-line"><button class="btn soft" id="numExample">Load example</button><button class="btn soft" id="numClear">Clear</button></div>
+<button class="btn primary full" id="drawNumeric">Generate histogram &amp; polygon</button>
+</section>
+<div class="notice" id="message" aria-live="polite">Ready. Edit the data and select Generate to update the graphs.</div>
+</aside>
+<section class="content">
+<article class="panel chart-card" id="barCard"><div class="chart-head"><div><h2>Bar chart</h2><p>Compare frequencies across categories</p></div><span class="chart-type">Categorical</span></div><div class="chart" id="barChart"><div class="empty">Generate a category dataset to display the bar chart.</div></div><div class="summary" id="barSummary"></div></article>
+<article class="panel chart-card" id="pieCard"><div class="chart-head"><div><h2>Pie chart</h2><p>Show each category's share of the whole</p></div><span class="chart-type">Categorical</span></div><div class="chart" id="pieChart"><div class="empty">Generate a category dataset to display the pie chart.</div></div><div class="legend" id="pieLegend"></div></article>
+<article class="panel chart-card wide" id="histCard"><div class="chart-head"><div><h2>Histogram</h2><p>Show the distribution of numerical observations using adjoining class intervals</p></div><span class="chart-type">Numerical</span></div><div class="chart" id="histChart"><div class="empty">Switch to Numerical data and generate a dataset to display the histogram.</div></div><div class="summary" id="histSummary"></div></article>
+<article class="panel chart-card wide" id="polyCard"><div class="chart-head"><div><h2>Frequency polygon</h2><p>Connect class midpoints with lines to show the shape of the distribution</p></div><span class="chart-type">Numerical</span></div><div class="chart" id="polyChart"><div class="empty">Switch to Numerical data and generate a dataset to display the frequency polygon.</div></div><div class="summary" id="polySummary"></div></article>
+</section>
+</div>
+<section class="panel guide"><h2>Understanding the four graphs</h2><div class="guide-grid">
+<div class="guide-item"><b>Bar chart</b>Uses separate bars to compare values for distinct categories.</div>
+<div class="guide-item"><b>Pie chart</b>Divides a circle into sectors proportional to each category's frequency.</div>
+<div class="guide-item"><b>Histogram</b>Groups continuous numerical data into intervals; bars touch because intervals are continuous.</div>
+<div class="guide-item"><b>Frequency polygon</b>Plots frequency at each class midpoint and joins the points with straight lines.</div>
+</div></section>
+<footer>Statistical Graph Studio · Built with HTML, CSS and vanilla JavaScript · No external libraries required</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const palette=['#3478f6','#13a89e','#f2ad42','#e66a8d','#8a6be8','#4e9bd2','#85b94b','#d17a43','#5d75bb','#b46eaf'];
+const fmt=n=>Number(n.toFixed(2)).toString();
+function message(t,error=false){$('message').textContent=t;$('message').className='notice'+(error?' error':'')}
+function parseCategories(){let lines=$('categoryData').value.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[];for(let line of lines){let parts=line.split(/[,;\t]/);if(parts.length<2){throw Error(`Invalid row "${line}". Use Category, frequency.`)}let label=parts.slice(0,-1).join(',').trim(),v=Number(parts.at(-1).trim());if(!label||!Number.isFinite(v)||v<0)throw Error(`Check this row: "${line}". Enter a category and non-negative frequency.`);out.push({label,value:v})}if(!out.length)throw Error('Enter at least one category and frequency.');if(out.reduce((s,d)=>s+d.value,0)<=0)throw Error('The total frequency must be greater than zero.');return out}
+function parseNumbers(){let raw=$('numericData').value.trim();if(!raw)throw Error('Enter at least two numerical observations.');let a=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(a.some(v=>!Number.isFinite(v)))throw Error('Numerical data contains an invalid value. Use numbers separated by commas or spaces.');if(a.length<2)throw Error('Enter at least two numerical observations.');return a}
+function svgStart(w,h){return `<svg viewBox="0 0 ${w} ${h}" role="img">`}
+function yAxis(max,plotH,left,top,w){let s='';for(let i=0;i<=4;i++){let val=max*i/4,y=top+plotH-(plotH*i/4);s+=`<line class="gridline" x1="${left}" y1="${y}" x2="${w-20}" y2="${y}"/><text x="${left-9}" y="${y+3}" text-anchor="end">${fmt(val)}</text>`}return s}
+function renderBar(data){let w=520,h=270,L=45,R=16,T=18,B=53,ph=h-T-B,max=Math.max(...data.map(d=>d.value))*1.12||1,slot=(w-L-R)/data.length,bw=Math.min(56,slot*.62),s=svgStart(w,h)+yAxis(max,ph,L,T,w);data.forEach((d,i)=>{let bh=d.value/max*ph,x=L+i*slot+(slot-bw)/2,y=T+ph-bh;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${palette[i%palette.length]}"/><text x="${x+bw/2}" y="${Math.max(T+10,y-6)}" text-anchor="middle" font-weight="700">${fmt(d.value)}</text><text x="${x+bw/2}" y="${h-B+16}" text-anchor="middle">${escapeXML(short(d.label,11))}</text>`});s+=`<line class="axis" x1="${L}" y1="${T+ph}" x2="${w-R}" y2="${T+ph}"/><text class="axis-label" x="${(L+w-R)/2}" y="${h-7}" text-anchor="middle">Category</text></svg>`;$('barChart').innerHTML=s;$('barSummary').innerHTML=`<span class="pill">${data.length} categories</span><span class="pill">Total frequency: ${fmt(data.reduce((a,b)=>a+b.value,0))}</span>`}
+function short(s,n){return s.length>n?s.slice(0,n-1)+'…':s}
+function escapeXML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+function renderPie(data){let total=data.reduce((a,b)=>a+b.value,0),cx=260,cy=128,r=94,a=-Math.PI/2,s=svgStart(520,270);data.forEach((d,i)=>{if(!d.value)return;let da=d.value/total*Math.PI*2,end=a+da,x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end),large=da>Math.PI?1:0;s+=`<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${palette[i%palette.length]}" stroke="#fff" stroke-width="2"><title>${escapeXML(d.label)}: ${fmt(d.value)} (${fmt(d.value/total*100)}%)</title></path>`;let mid=a+da/2,tx=cx+r*.65*Math.cos(mid),ty=cy+r*.65*Math.sin(mid);if(da>.22)s+=`<text x="${tx}" y="${ty+3}" text-anchor="middle" fill="#fff" style="fill:white;font-weight:800">${fmt(d.value/total*100)}%</text>`;a=end});s+='</svg>';$('pieChart').innerHTML=s;$('pieLegend').innerHTML=data.map((d,i)=>`<span><i class="swatch" style="background:${palette[i%palette.length]}"></i>${escapeXML(d.label)}</span>`).join('')}
+function makeBins(a,n){let min=Math.min(...a),max=Math.max(...a);if(min===max){min-=.5;max+=.5}let width=(max-min)/n,bins=[];for(let i=0;i<n;i++){let lo=min+i*width,hi=i===n-1?max:min+(i+1)*width;bins.push({lo,hi,mid:(lo+hi)/2,count:0})}a.forEach(v=>{let i=Math.min(n-1,Math.floor((v-min)/width));bins[i].count++});return bins}
+function renderHistogram(bins){let w=700,h=290,L=53,R=20,T=18,B=58,ph=h-T-B,max=Math.max(...bins.map(b=>b.count),1),slot=(w-L-R)/bins.length,s=svgStart(w,h)+yAxis(max*1.12,ph,L,T,w);bins.forEach((b,i)=>{let bh=b.count/(max*1.12)*ph,x=L+i*slot,y=T+ph-bh;s+=`<rect x="${x+1}" y="${y}" width="${Math.max(1,slot-2)}" height="${bh}" fill="#3478f6" opacity=".83" stroke="#fff"><title>${fmt(b.lo)} – ${fmt(b.hi)}: ${b.count}</title></rect><text x="${x+slot/2}" y="${h-B+15}" text-anchor="middle">${fmt(b.lo)}–${fmt(b.hi)}</text>`});s+=`<line class="axis" x1="${L}" y1="${T+ph}" x2="${w-R}" y2="${T+ph}"/><text class="axis-label" x="${(L+w-R)/2}" y="${h-8}" text-anchor="middle">Class interval</text><text class="axis-label" transform="translate(13 ${T+ph/2}) rotate(-90)" text-anchor="middle">Frequency</text></svg>`;$('histChart').innerHTML=s;$('histSummary').innerHTML=`<span class="pill">${bins.length} class intervals</span><span class="pill">Total observations: ${bins.reduce((a,b)=>a+b.count,0)}</span><span class="pill">Class width: ${fmt(bins[0].hi-bins[0].lo)}</span>`}
+function renderPolygon(bins){let w=700,h=290,L=53,R=20,T=18,B=58,ph=h-T-B,max=Math.max(...bins.map(b=>b.count),1),xMin=bins[0].lo,xMax=bins.at(-1).hi,range=xMax-xMin||1,yMax=max*1.18,x=v=>L+(v-xMin)/range*(w-L-R),y=v=>T+ph-v/yMax*ph,points=bins.map(b=>`${x(b.mid)},${y(b.count)}`);let s=svgStart(w,h)+yAxis(yMax,ph,L,T,w);s+=`<polyline points="${points.join(' ')}" fill="none" stroke="#13a89e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;bins.forEach(b=>{s+=`<circle cx="${x(b.mid)}" cy="${y(b.count)}" r="5" fill="#13a89e" stroke="#fff" stroke-width="2"><title>Midpoint ${fmt(b.mid)}: frequency ${b.count}</title></circle><text x="${x(b.mid)}" y="${h-B+15}" text-anchor="middle">${fmt(b.mid)}</text>`});s+=`<line class="axis" x1="${L}" y1="${T+ph}" x2="${w-R}" y2="${T+ph}"/><text class="axis-label" x="${(L+w-R)/2}" y="${h-8}" text-anchor="middle">Class midpoint</text><text class="axis-label" transform="translate(13 ${T+ph/2}) rotate(-90)" text-anchor="middle">Frequency</text></svg>`;$('polyChart').innerHTML=s;$('polySummary').innerHTML=`<span class="pill">Points plotted: ${bins.length}</span><span class="pill">X-axis: class midpoints</span><span class="pill">Y-axis: frequencies</span>`}
+function drawCategory(){try{let d=parseCategories();renderBar(d);renderPie(d);message('Category charts updated successfully. Bar and pie charts use the same frequency dataset.')}catch(e){message(e.message,true)}}
+function drawNumeric(){try{let a=parseNumbers(),n=Math.max(2,Math.min(20,Number($('bins').value)||6));$('bins').value=n;let b=makeBins(a,n);renderHistogram(b);renderPolygon(b);message(`Numerical charts updated. ${a.length} observations grouped into ${n} class intervals.`)}catch(e){message(e.message,true)}}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-selected',b===btn?'true':'false')});let cat=btn.dataset.tab==='categorical';$('categoricalPanel').classList.toggle('hidden',!cat);$('numericPanel').classList.toggle('hidden',cat);['barCard','pieCard'].forEach(id=>$(id).classList.toggle('hidden',!cat));['histCard','polyCard'].forEach(id=>$(id).classList.toggle('hidden',cat));message(cat?'Enter category-frequency pairs to create a bar chart and pie chart.':'Enter numerical observations to create a histogram and frequency polygon.')}));
+$('drawCategory').onclick=drawCategory;$('drawNumeric').onclick=drawNumeric;
+$('catExample').onclick=()=>{$('categoryData').value='Apples, 30\nBananas, 20\nOranges, 25\nGrapes, 15\nMangoes, 10';drawCategory()};
+$('numExample').onclick=()=>{$('numericData').value='12, 15, 18, 19, 20, 21, 21, 22, 23, 24, 25, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 38, 40, 42, 45, 48, 50';$('bins').value=6;drawNumeric()};
+$('catClear').onclick=()=>{$('categoryData').value='';$('barChart').innerHTML='<div class="empty">Enter category data and generate the charts.</div>';$('pieChart').innerHTML='<div class="empty">Enter category data and generate the charts.</div>';$('barSummary').innerHTML='';$('pieLegend').innerHTML='';message('Category dataset cleared.')};
+$('numClear').onclick=()=>{$('numericData').value='';['histChart','polyChart'].forEach(id=>$(id).innerHTML='<div class="empty">Enter numerical data and generate the charts.</div>');$('histSummary').innerHTML='';$('polySummary').innerHTML='';message('Numerical dataset cleared.')};
+drawCategory();drawNumeric();
+</script>
+</body>
+</html>
